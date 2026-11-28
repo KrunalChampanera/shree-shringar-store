@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Badge, Button, Container, Offcanvas, Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import {
-  Database,
   ExternalLink,
   FolderKanban,
   LayoutDashboard,
@@ -11,7 +10,8 @@ import {
   Package,
   RefreshCw,
   Settings,
-  ShoppingCart
+  ShoppingCart,
+  Users
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import AdminOverview from '../components/admin/AdminOverview';
@@ -19,11 +19,13 @@ import AdminProducts from '../components/admin/AdminProducts';
 import AdminOrders from '../components/admin/AdminOrders';
 import { AdminCategories, AdminInquiries } from '../components/admin/AdminCategoriesInquiries';
 import AdminSettings from '../components/admin/AdminSettings';
+import AdminUsers from '../components/admin/AdminUsers';
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
   { id: 'products', label: 'Vagas & Inventory', icon: Package },
   { id: 'orders', label: 'Customer Orders', icon: ShoppingCart },
+  { id: 'users', label: 'Registered Users', icon: Users },
   { id: 'categories', label: 'Categories', icon: FolderKanban },
   { id: 'inquiries', label: 'Custom Seva Inquiries', icon: MessageSquareHeart },
   { id: 'settings', label: 'Store Settings', icon: Settings }
@@ -120,51 +122,62 @@ export default function AdminPage() {
       </Offcanvas>
 
       <div className="flex-grow-1 min-w-0 d-flex flex-column">
-        <header className="bg-white border-bottom px-3 px-md-4 py-3 d-flex align-items-center justify-content-between sticky-top">
-          <div className="d-flex align-items-center gap-3">
+        <header className="bg-white border-bottom px-2 px-sm-3 px-md-4 py-2 py-md-3 d-flex align-items-center justify-content-between sticky-top gap-2 flex-wrap">
+          <div className="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
             <Button
               variant="light"
               size="sm"
-              className="d-lg-none border rounded-3 p-2"
+              className="d-lg-none border rounded-3 p-1 p-sm-2 flex-shrink-0"
               onClick={() => setMobileMenu(true)}
+              aria-label="Open navigation menu"
             >
               <Menu size={18} />
             </Button>
-            <div>
-              <h4 className="font-serif fw-bold mb-0 fs-3">{activeTitle}</h4>
-              <div className="text-muted-umber small d-none d-sm-block">
+            <div className="min-w-0">
+              <h4 className="font-serif fw-bold mb-0 fs-5 fs-md-3 text-truncate">{activeTitle}</h4>
+              <div className="text-muted-umber small d-none d-sm-block text-truncate">
                 Manage Thakorji Vagas, Mungats, Bansis, Malas &amp; Orders
               </div>
             </div>
           </div>
 
-          <div className="d-flex align-items-center gap-2">
+          <div className="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
+            <span
+              className={`badge rounded-pill px-2 py-1 px-sm-3 py-sm-2 d-inline-flex align-items-center gap-1 ${
+                dbError ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'
+              }`}
+              style={{ fontSize: '0.74rem' }}
+            >
+              <span
+                className="rounded-circle d-inline-block flex-shrink-0"
+                style={{
+                  width: 7,
+                  height: 7,
+                  backgroundColor: dbError ? '#dc3545' : '#198754'
+                }}
+              />
+              <span className="d-none d-sm-inline">{dbError ? 'DB Error' : 'MongoDB Connected'}</span>
+              <span className="d-sm-none">{dbError ? 'DB' : 'MongoDB'}</span>
+            </span>
+
             <Button
               variant="light"
               size="sm"
               disabled={syncing}
               onClick={handleSync}
-              className="border rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1"
+              className="border rounded-pill px-2 py-1 px-sm-3 py-sm-2 d-inline-flex align-items-center gap-1"
               title="Refresh live MongoDB data"
             >
-              {syncing ? <Spinner size="sm" /> : <RefreshCw size={14} />}
+              {syncing ? <Spinner size="sm" /> : <RefreshCw size={13} />}
               <span className="d-none d-md-inline">Sync DB</span>
             </Button>
 
-            <span
-              className={`badge rounded-pill px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1 ${
-                dbError ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'
-              }`}
-            >
-              <Database size={13} />
-              <span>{dbError ? 'DB Disconnected' : 'MongoDB Connected'}</span>
-            </span>
-
             <Link
               to="/"
-              className="btn btn-sm btn-shringar-outline d-inline-flex align-items-center gap-1 px-3 py-2"
+              className="btn btn-sm btn-shringar-outline d-inline-flex align-items-center gap-1 px-2 py-1 px-sm-3 py-sm-2 text-nowrap"
+              style={{ fontSize: '0.8rem' }}
             >
-              <ExternalLink size={14} />
+              <ExternalLink size={13} />
               <span>Storefront</span>
             </Link>
           </div>
@@ -184,6 +197,7 @@ export default function AdminPage() {
           {activeTab === 'overview' && <AdminOverview onNavigate={setActiveTab} />}
           {activeTab === 'products' && <AdminProducts />}
           {activeTab === 'orders' && <AdminOrders />}
+          {activeTab === 'users' && <AdminUsers />}
           {activeTab === 'categories' && <AdminCategories />}
           {activeTab === 'inquiries' && <AdminInquiries />}
           {activeTab === 'settings' && (

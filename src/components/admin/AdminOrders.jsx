@@ -99,13 +99,13 @@ export default function AdminOrders() {
           <Table hover className="admin-table mb-0 small">
             <thead>
               <tr>
-                <th>Order ID</th>
-                <th>Date</th>
+                <th className="text-nowrap">Order ID</th>
+                <th className="text-nowrap">Date</th>
                 <th>Customer</th>
                 <th>Items</th>
-                <th>Total</th>
-                <th>Fulfillment Status</th>
-                <th className="text-end">Actions</th>
+                <th className="text-nowrap">Total</th>
+                <th className="text-nowrap">Fulfillment Status</th>
+                <th className="text-end text-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -118,8 +118,8 @@ export default function AdminOrders() {
               ) : (
                 filtered.map((ord) => (
                   <tr key={ord.id}>
-                    <td className="fw-bold">{ord.id}</td>
-                    <td className="text-muted-umber">{ord.date}</td>
+                    <td className="fw-bold text-nowrap">{ord.id}</td>
+                    <td className="text-muted-umber text-nowrap">{ord.date}</td>
                     <td>
                       <div className="fw-semibold">{ord.customerName}</div>
                       <div className="text-muted-umber" style={{ fontSize: '0.74rem' }}>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Badge, Button, Col, Container, Form, Row, Spinner } from 'react-bootstrap';
-import { Calendar, CloudRain, Crown, RotateCcw, Sparkles, Sun } from 'lucide-react';
+import { Calendar, CloudRain, Crown, RotateCcw, Search, Sparkles, Sun, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { UTSAV_COLLECTIONS } from '../data/constants';
 import StoreNavbar from '../components/storefront/StoreNavbar';
@@ -216,6 +216,32 @@ export default function StorefrontPage() {
               </div>
 
               <div className="d-flex flex-wrap align-items-center gap-2">
+                {/* Dedicated In-Catalog Search Box */}
+                <div style={{ minWidth: 180, maxWidth: 260 }} className="flex-grow-1 flex-sm-grow-0">
+                  <div className="d-flex align-items-center bg-white border rounded-pill px-3 py-1 shadow-sm">
+                    <Search size={14} className="text-muted-umber me-2 flex-shrink-0" />
+                    <input
+                      type="text"
+                      className="border-0 shadow-none bg-transparent w-100 small"
+                      placeholder="Search designs..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      style={{ outline: 'none', fontSize: '0.84rem' }}
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        className="btn-clear-search ms-1"
+                        onClick={() => setSearchQuery('')}
+                        aria-label="Clear search"
+                        style={{ border: 'none', background: 'transparent', padding: 0 }}
+                      >
+                        <X size={13} className="text-muted" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
                 <Form.Select
                   size="sm"
                   value={selectedUtsav}
@@ -259,7 +285,7 @@ export default function StorefrontPage() {
               </div>
             </div>
 
-            <div className="d-flex gap-2 overflow-auto pb-3 mb-3">
+            <div className="filter-pills-scroll mb-3">
               <button
                 type="button"
                 className={`filter-pill ${selectedCategory === 'All' ? 'active' : ''}`}
@@ -295,9 +321,9 @@ export default function StorefrontPage() {
                 </Button>
               </div>
             ) : (
-              <Row className="g-3 g-lg-4">
+              <Row className="g-2 g-sm-3 g-lg-4">
                 {filteredProducts.map((product) => (
-                  <Col key={product.id} xs={12} sm={6} md={4} xl={3}>
+                  <Col key={product.id} xs={6} sm={6} md={4} xl={3}>
                     <ProductCard
                       product={product}
                       onInspect={(prod) => setInspectedProduct(prod)}

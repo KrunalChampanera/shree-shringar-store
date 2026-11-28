@@ -127,7 +127,7 @@ export default function AdminOverview({ onNavigate }) {
               <Button
                 size="sm"
                 variant="outline-dark"
-                className="rounded-pill px-3"
+                className="rounded-pill px-3 text-nowrap"
                 onClick={() => onNavigate('orders')}
               >
                 Manage Orders
@@ -144,10 +144,10 @@ export default function AdminOverview({ onNavigate }) {
                 <Table hover className="admin-table mb-0 small">
                   <thead>
                     <tr>
-                      <th>Order</th>
+                      <th className="text-nowrap">Order</th>
                       <th>Customer</th>
-                      <th>Amount</th>
-                      <th>Status</th>
+                      <th className="text-nowrap">Amount</th>
+                      <th className="text-nowrap">Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -157,7 +157,7 @@ export default function AdminOverview({ onNavigate }) {
                         className="cursor-pointer"
                         onClick={() => onNavigate('orders')}
                       >
-                        <td className="fw-bold">{ord.id}</td>
+                        <td className="fw-bold text-nowrap">{ord.id}</td>
                         <td>
                           <div className="fw-semibold">{ord.customerName}</div>
                           <div className="text-muted-umber" style={{ fontSize: '0.74rem' }}>

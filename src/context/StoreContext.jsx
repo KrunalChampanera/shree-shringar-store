@@ -24,14 +24,15 @@ function readLocalJson(key, fallback) {
 }
 
 async function apiRequest(url, options = {}) {
+  const { headers: customHeaders, ...restOptions } = options;
   const res = await fetch(url, {
     cache: 'no-store',
+    ...restOptions,
     headers: {
       'Content-Type': 'application/json',
       'Cache-Control': 'no-cache',
-      ...(options.headers || {})
-    },
-    ...options
+      ...(customHeaders || {})
+    }
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -154,9 +155,11 @@ export function StoreProvider({ children }) {
   };
 
   // Order Placement -> MongoDB
-  const placeOrder = async (customerData) => {
+  const placeOrder = async (customerData, authToken) => {
+    const token = authToken || localStorage.getItem('shree_shringar_auth_token') || '';
     const created = await apiRequest('/api/orders', {
       method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: JSON.stringify({
         ...customerData,
         promoCode: appliedPromo,

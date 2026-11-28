@@ -146,12 +146,12 @@ export default function AdminProducts() {
         <Table hover className="admin-table mb-0 small">
           <thead>
             <tr>
-              <th>Product</th>
-              <th>Category</th>
-              <th>Price</th>
-              <th>Inventory</th>
-              <th>Live</th>
-              <th className="text-end">Actions</th>
+              <th className="text-nowrap">Product</th>
+              <th className="text-nowrap">Category</th>
+              <th className="text-nowrap">Price</th>
+              <th className="text-nowrap">Inventory</th>
+              <th className="text-nowrap">Live</th>
+              <th className="text-end text-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody>

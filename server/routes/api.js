@@ -2,11 +2,13 @@ const express = require('express');
 const mongoose = require('mongoose');
 const multer = require('multer');
 const path = require('path');
+const jwt = require('jsonwebtoken');
 const Product = require('../models/Product');
 const Category = require('../models/Category');
 const Order = require('../models/Order');
 const Inquiry = require('../models/Inquiry');
 const Settings = require('../models/Settings');
+const User = require('../models/User');
 const { DEFAULT_CATEGORIES, DEFAULT_PRODUCTS } = require('../data/initialCatalog');
 
 const router = express.Router();
@@ -178,6 +180,19 @@ router.post('/orders', async (req, res, next) => {
       return res.status(400).json({ error: 'Order must contain at least one item' });
     }
 
+    // Extract userId from Bearer token if present (optional auth)
+    let userId = null;
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      try {
+        const token = req.headers.authorization.split(' ')[1];
+        const JWT_SECRET = process.env.JWT_SECRET || 'shree_shringar_jwt_secret_2026';
+        const decoded = jwt.verify(token, JWT_SECRET);
+        userId = decoded.id;
+      } catch {
+        // token invalid — still allow order but without user link
+      }
+    }
+
     const settings = (await Settings.findOne({ key: 'primary' })) || {
       freeShippingThreshold: 2499
     };
@@ -216,6 +231,7 @@ router.post('/orders', async (req, res, next) => {
     const orderNumber = `ORD-${Math.floor(10000 + Math.random() * 89999)}`;
     const created = await Order.create({
       orderNumber,
+      userId,
       customerName,
       phone,
       email,
@@ -328,6 +344,42 @@ router.get('/settings', async (_req, res, next) => {
     let doc = await Settings.findOne({ key: 'primary' });
     if (!doc) doc = await Settings.create({ key: 'primary', catalogSeeded: true });
     res.json(doc);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Admin Users overview (registered customers + order counts/totals)
+router.get('/users', async (_req, res, next) => {
+  try {
+    const [users, orders] = await Promise.all([
+      User.find().sort({ createdAt: -1 }),
+      Order.find().sort({ createdAt: -1 })
+    ]);
+
+    const statsByUser = new Map();
+    for (const o of orders) {
+      if (!o.userId) continue;
+      const uid = String(o.userId);
+      const entry = statsByUser.get(uid) || { ordersCount: 0, totalSpent: 0 };
+      entry.ordersCount += 1;
+      if (o.status !== 'Cancelled') {
+        entry.totalSpent += o.total || 0;
+      }
+      statsByUser.set(uid, entry);
+    }
+
+    const enriched = users.map((u) => {
+      const json = u.toJSON();
+      const stats = statsByUser.get(json.id) || { ordersCount: 0, totalSpent: 0 };
+      return {
+        ...json,
+        ordersCount: stats.ordersCount,
+        totalSpent: stats.totalSpent
+      };
+    });
+
+    res.json(enriched);
   } catch (err) {
     next(err);
   }

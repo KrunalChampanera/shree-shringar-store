@@ -76,6 +76,14 @@ body {
   background-color: var(--ss-bg) !important;
 }
 
+.bg-maroon-soft {
+  background-color: var(--ss-maroon-soft) !important;
+}
+
+.dropdown-toggle-no-caret::after {
+  display: none !important;
+}
+
 .min-w-0 {
   min-width: 0;
 }
@@ -128,15 +136,14 @@ body {
 }
 
 .store-navbar {
-  background: rgba(250, 247, 242, 0.94);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: #faf7f2;
   border-bottom: 1px solid var(--ss-border);
   transition: box-shadow 0.25s ease;
 }
 
 .store-navbar.scrolled {
-  box-shadow: var(--ss-shadow-sm);
+  background: #faf7f2 !important;
+  box-shadow: 0 4px 20px rgba(30, 25, 22, 0.08);
 }
 
 .brand-crest {
@@ -154,21 +161,35 @@ body {
   flex-shrink: 0;
 }
 
+@media (max-width: 575.98px) {
+  .brand-crest {
+    width: 28px;
+    height: 28px;
+    font-size: 0.98rem;
+  }
+}
+
 .brand-wordmark {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 700;
-  font-size: 1.65rem;
+  font-size: 1.55rem;
   line-height: 1;
   color: var(--ss-ink);
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
+@media (max-width: 575.98px) {
+  .brand-wordmark {
+    font-size: 1.1rem;
+  }
+}
+
 .nav-link-modern {
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 500;
   color: var(--ss-ink) !important;
-  padding: 0.45rem 0.65rem !important;
+  padding: 0.42rem 0.48rem !important;
   white-space: nowrap;
   position: relative;
   transition: color 0.2s ease;
@@ -211,6 +232,7 @@ body {
   justify-content: center;
   position: relative;
   transition: all 0.2s ease;
+  flex-shrink: 0;
 }
 
 .nav-icon-btn:hover {
@@ -219,25 +241,105 @@ body {
   background: #fff;
 }
 
+@media (max-width: 575.98px) {
+  .nav-icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+  .store-navbar .navbar-toggler-icon {
+    width: 1.15em;
+    height: 1.15em;
+  }
+}
+
 .nav-bag-btn {
   border: 1px solid var(--ss-ink);
   background: var(--ss-ink);
   color: #fff;
   border-radius: 999px;
-  padding: 0.45rem 1.05rem;
-  font-size: 0.85rem;
+  padding: 0.42rem 0.95rem;
+  font-size: 0.84rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   white-space: nowrap;
   transition: all 0.2s ease;
+  flex-shrink: 0;
 }
 
 .nav-bag-btn:hover {
   background: var(--ss-maroon);
   border-color: var(--ss-maroon);
   color: #fff;
+}
+
+@media (max-width: 575.98px) {
+  .nav-bag-btn {
+    padding: 0.32rem 0.55rem;
+    font-size: 0.75rem;
+    gap: 0.22rem;
+  }
+}
+
+/* Integrated Desktop Navbar Search */
+.nav-search-bar {
+  background: #fff;
+  border: 1px solid var(--ss-border);
+  border-radius: 999px;
+  padding: 0.32rem 0.7rem;
+  display: flex;
+  align-items: center;
+  width: 175px;
+  transition: all 0.25s ease;
+}
+
+@media (min-width: 1400px) {
+  .nav-search-bar {
+    width: 215px;
+  }
+}
+
+.nav-search-bar:focus-within {
+  border-color: var(--ss-maroon);
+  box-shadow: 0 0 0 3px rgba(122, 31, 43, 0.12);
+  width: 230px;
+}
+
+.nav-search-field {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.82rem;
+  width: 100%;
+  color: var(--ss-ink);
+}
+
+.nav-search-field::placeholder {
+  color: var(--ss-muted);
+  font-size: 0.8rem;
+}
+
+.nav-search-clear-btn {
+  border: none;
+  background: transparent;
+  color: var(--ss-muted);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.nav-search-clear-btn:hover {
+  color: var(--ss-ink);
+}
+
+/* Hide native search cancel button to avoid duplicate X */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 .nav-badge-dot {
@@ -345,6 +447,14 @@ body {
   border-radius: var(--ss-radius-md);
   padding: 0.85rem 1.1rem;
   box-shadow: var(--ss-shadow-md);
+}
+
+@media (max-width: 575.98px) {
+  .hero-floating-card {
+    position: static;
+    margin-top: 0.75rem;
+    padding: 0.75rem 0.95rem;
+  }
 }
 
 .category-grid {
@@ -476,6 +586,16 @@ body {
   border-color: var(--ss-maroon);
 }
 
+.product-card-title {
+  font-size: 0.95rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.5em;
+}
+
 .quick-add-bar {
   position: absolute;
   left: 0.75rem;
@@ -496,6 +616,53 @@ body {
     opacity: 1;
     transform: none;
   }
+}
+
+@media (max-width: 575.98px) {
+  .product-card-title {
+    font-size: 0.82rem;
+    min-height: 2.45em;
+  }
+  .product-card-price {
+    font-size: 0.92rem !important;
+  }
+  .wishlist-btn {
+    width: 30px;
+    height: 30px;
+    top: 0.45rem;
+    right: 0.45rem;
+  }
+  .product-badge-top {
+    top: 0.45rem;
+    left: 0.45rem;
+    font-size: 0.6rem;
+    padding: 0.2rem 0.45rem;
+  }
+  .quick-add-bar {
+    left: 0.45rem;
+    right: 0.45rem;
+    bottom: 0.45rem;
+  }
+  .quick-add-bar button {
+    font-size: 0.74rem !important;
+    padding: 0.35rem 0.45rem !important;
+  }
+}
+
+/* Filter Pills Scrollable Strip (Hides native scrollbar cleanly) */
+.filter-pills-scroll {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.filter-pills-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 /* Swaroop Size Pills */
