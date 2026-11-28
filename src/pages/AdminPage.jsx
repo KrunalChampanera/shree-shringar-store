@@ -1,0 +1,196 @@
+import { useState } from 'react';
+import { Badge, Button, Container, Offcanvas, Spinner } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
+import {
+  Database,
+  ExternalLink,
+  FolderKanban,
+  LayoutDashboard,
+  Menu,
+  MessageSquareHeart,
+  Package,
+  RefreshCw,
+  Settings,
+  ShoppingCart
+} from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+import AdminOverview from '../components/admin/AdminOverview';
+import AdminProducts from '../components/admin/AdminProducts';
+import AdminOrders from '../components/admin/AdminOrders';
+import { AdminCategories, AdminInquiries } from '../components/admin/AdminCategoriesInquiries';
+import AdminSettings from '../components/admin/AdminSettings';
+
+const NAV_ITEMS = [
+  { id: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
+  { id: 'products', label: 'Vagas & Inventory', icon: Package },
+  { id: 'orders', label: 'Customer Orders', icon: ShoppingCart },
+  { id: 'categories', label: 'Categories', icon: FolderKanban },
+  { id: 'inquiries', label: 'Custom Seva Inquiries', icon: MessageSquareHeart },
+  { id: 'settings', label: 'Store Settings', icon: Settings }
+];
+
+export default function AdminPage() {
+  const { settings, orders, inquiries, dbError, refreshStoreData, notify } = useStore();
+  const [activeTab, setActiveTab] = useState('overview');
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+
+  const pendingOrdersCount = orders.filter((o) => o.status === 'Pending').length;
+  const newInquiriesCount = inquiries.filter((i) => i.status === 'New').length;
+
+  const handleSync = async () => {
+    try {
+      setSyncing(true);
+      await refreshStoreData(false);
+      notify('Synced latest data from MongoDB');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const renderSidebarContent = () => (
+    <div className="d-flex flex-column h-100 p-3">
+      <div className="d-flex align-items-center gap-2 px-2 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+        <div className="brand-crest">श्री</div>
+        <div>
+          <div className="font-serif fw-bold fs-5 text-white lh-1">{settings.storeName}</div>
+          <div className="text-secondary" style={{ fontSize: '0.72rem' }}>
+            Admin Management Console
+          </div>
+        </div>
+      </div>
+
+      <div className="d-flex flex-column gap-1 flex-grow-1">
+        {NAV_ITEMS.map((item) => {
+          const IconComp = item.icon;
+          const badge =
+            item.id === 'orders' && pendingOrdersCount > 0
+              ? pendingOrdersCount
+              : item.id === 'inquiries' && newInquiriesCount > 0
+              ? newInquiriesCount
+              : null;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`admin-nav-item ${activeTab === item.id ? 'active' : ''}`}
+              onClick={() => {
+                setActiveTab(item.id);
+                setMobileMenu(false);
+              }}
+            >
+              <IconComp size={18} />
+              <span className="flex-grow-1">{item.label}</span>
+              {badge && (
+                <Badge bg="warning" text="dark" pill>
+                  {badge}
+                </Badge>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="pt-3 border-top border-secondary border-opacity-25">
+        <Link
+          to="/"
+          className="btn btn-outline-light btn-sm w-100 rounded-pill d-flex align-items-center justify-content-center gap-2 py-2"
+        >
+          <ExternalLink size={15} />
+          <span>Open Customer Storefront</span>
+        </Link>
+      </div>
+    </div>
+  );
+
+  const activeTitle = NAV_ITEMS.find((i) => i.id === activeTab)?.label || 'Admin';
+
+  return (
+    <div className="admin-shell d-flex">
+      <aside className="admin-sidebar d-none d-lg-block">{renderSidebarContent()}</aside>
+
+      <Offcanvas
+        show={mobileMenu}
+        onHide={() => setMobileMenu(false)}
+        className="bg-dark text-white"
+        style={{ width: 270 }}
+      >
+        <Offcanvas.Header closeButton closeVariant="white" className="pb-0" />
+        <Offcanvas.Body className="p-0">{renderSidebarContent()}</Offcanvas.Body>
+      </Offcanvas>
+
+      <div className="flex-grow-1 min-w-0 d-flex flex-column">
+        <header className="bg-white border-bottom px-3 px-md-4 py-3 d-flex align-items-center justify-content-between sticky-top">
+          <div className="d-flex align-items-center gap-3">
+            <Button
+              variant="light"
+              size="sm"
+              className="d-lg-none border rounded-3 p-2"
+              onClick={() => setMobileMenu(true)}
+            >
+              <Menu size={18} />
+            </Button>
+            <div>
+              <h4 className="font-serif fw-bold mb-0 fs-3">{activeTitle}</h4>
+              <div className="text-muted-umber small d-none d-sm-block">
+                Manage Thakorji Vagas, Mungats, Bansis, Malas &amp; Orders
+              </div>
+            </div>
+          </div>
+
+          <div className="d-flex align-items-center gap-2">
+            <Button
+              variant="light"
+              size="sm"
+              disabled={syncing}
+              onClick={handleSync}
+              className="border rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1"
+              title="Refresh live MongoDB data"
+            >
+              {syncing ? <Spinner size="sm" /> : <RefreshCw size={14} />}
+              <span className="d-none d-md-inline">Sync DB</span>
+            </Button>
+
+            <span
+              className={`badge rounded-pill px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1 ${
+                dbError ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'
+              }`}
+            >
+              <Database size={13} />
+              <span>{dbError ? 'DB Disconnected' : 'MongoDB Connected'}</span>
+            </span>
+
+            <Link
+              to="/"
+              className="btn btn-sm btn-shringar-outline d-inline-flex align-items-center gap-1 px-3 py-2"
+            >
+              <ExternalLink size={14} />
+              <span>Storefront</span>
+            </Link>
+          </div>
+        </header>
+
+        <Container fluid className="p-3 p-md-4 flex-grow-1">
+          {dbError && (
+            <div className="alert alert-danger rounded-4 mb-4 small d-flex align-items-center justify-content-between gap-3">
+              <div>
+                <strong>MongoDB API Error:</strong> {dbError}
+              </div>
+              <Button size="sm" variant="danger" className="rounded-pill px-3" onClick={handleSync}>
+                Retry Connection
+              </Button>
+            </div>
+          )}
+          {activeTab === 'overview' && <AdminOverview onNavigate={setActiveTab} />}
+          {activeTab === 'products' && <AdminProducts />}
+          {activeTab === 'orders' && <AdminOrders />}
+          {activeTab === 'categories' && <AdminCategories />}
+          {activeTab === 'inquiries' && <AdminInquiries />}
+          {activeTab === 'settings' && (
+            <AdminSettings key={settings._id || settings.updatedAt || 'default'} />
+          )}
+        </Container>
+      </div>
+    </div>
+  );
+}
