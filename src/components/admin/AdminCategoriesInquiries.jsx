@@ -100,41 +100,53 @@ export function AdminCategories() {
                   return (
                     <Col sm={6} key={cat.id}>
                       <Card className="border rounded-4 h-100 overflow-hidden">
-                        <div className="d-flex align-items-center gap-3 p-3">
-                          <img src={cat.image} alt={cat.name} className="product-thumb-sm" />
-                          <div className="flex-grow-1 min-w-0">
-                            <div className="fw-bold small text-truncate">{cat.name}</div>
-                            <div className="text-muted-umber" style={{ fontSize: '0.74rem' }}>
-                              {count} products
+                        <div className="d-flex flex-column justify-content-between h-100 p-3 gap-2">
+                          <div className="d-flex align-items-center gap-3">
+                            <img
+                              src={cat.image}
+                              alt={cat.name}
+                              className="product-thumb-sm flex-shrink-0"
+                            />
+                            <div className="flex-grow-1 min-w-0">
+                              <div className="fw-bold small">{cat.name}</div>
+                              <div className="text-muted-umber" style={{ fontSize: '0.75rem' }}>
+                                {count} {count === 1 ? 'product' : 'products'}
+                              </div>
                             </div>
                           </div>
-                          <Form.Check
-                            type="switch"
-                            checked={cat.active}
-                            aria-label={`Toggle ${cat.name} visibility`}
-                            onChange={(e) => toggleCategoryActive(cat.id, e.target.checked)}
-                          />
-                          <Button
-                            size="sm"
-                            variant="light"
-                            className="border rounded-circle p-2"
-                            onClick={() => openEdit(cat)}
-                            title="Edit category"
-                            aria-label={`Edit ${cat.name}`}
-                          >
-                            <Edit3 size={14} />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="light"
-                            disabled={busyId === cat.id}
-                            className="border rounded-circle p-2 text-danger"
-                            onClick={() => setConfirmDelete(cat)}
-                            title="Delete category"
-                            aria-label={`Delete ${cat.name}`}
-                          >
-                            <Trash2 size={14} />
-                          </Button>
+                          <div className="d-flex align-items-center justify-content-between pt-2 border-top">
+                            <Form.Check
+                              type="switch"
+                              label={cat.active ? 'Visible' : 'Hidden'}
+                              className="small mb-0"
+                              checked={cat.active}
+                              aria-label={`Toggle ${cat.name} visibility`}
+                              onChange={(e) => toggleCategoryActive(cat.id, e.target.checked)}
+                            />
+                            <div className="d-flex gap-1">
+                              <Button
+                                size="sm"
+                                variant="light"
+                                className="border rounded-circle p-2"
+                                onClick={() => openEdit(cat)}
+                                title="Edit category"
+                                aria-label={`Edit ${cat.name}`}
+                              >
+                                <Edit3 size={14} />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="light"
+                                disabled={busyId === cat.id}
+                                className="border rounded-circle p-2 text-danger"
+                                onClick={() => setConfirmDelete(cat)}
+                                title="Delete category"
+                                aria-label={`Delete ${cat.name}`}
+                              >
+                                <Trash2 size={14} />
+                              </Button>
+                            </div>
+                          </div>
                         </div>
                       </Card>
                     </Col>
