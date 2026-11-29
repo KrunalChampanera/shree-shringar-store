@@ -8,7 +8,7 @@ export default function StoreFooter({ onSelectCategory, onOpenCustomSeva }) {
   const { settings } = useStore();
 
   return (
-    <footer className="bg-dark text-light pt-5 pb-4 mt-5">
+    <footer className="text-light pt-5 pb-4 mt-5" style={{ backgroundColor: '#1b1411' }}>
       <Container>
         <Row className="g-4 pb-4 border-bottom border-secondary border-opacity-25">
           <Col lg={5}>
@@ -39,7 +39,7 @@ export default function StoreFooter({ onSelectCategory, onOpenCustomSeva }) {
             </div>
           </Col>
 
-          <Col xs={6} lg={3}>
+          <Col xs={12} sm={6} lg={3}>
             <h6 className="fw-bold text-uppercase small tracking-wide-xs text-warning mb-3">
               Shringar Categories
             </h6>
@@ -69,7 +69,7 @@ export default function StoreFooter({ onSelectCategory, onOpenCustomSeva }) {
             </ul>
           </Col>
 
-          <Col xs={6} lg={4}>
+          <Col xs={12} sm={6} lg={4}>
             <h6 className="fw-bold text-uppercase small tracking-wide-xs text-warning mb-3">
               Seva &amp; Sizing Assurance
             </h6>

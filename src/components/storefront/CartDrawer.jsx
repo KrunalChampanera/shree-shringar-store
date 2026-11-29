@@ -59,7 +59,7 @@ export default function CartDrawer({ onOpenCheckout }) {
 
   return (
     <>
-      <Offcanvas show={cartOpen} onHide={() => setCartOpen(false)} placement="end" style={{ width: 420 }}>
+      <Offcanvas show={cartOpen} onHide={() => setCartOpen(false)} placement="end" className="cart-drawer-offcanvas">
         <Offcanvas.Header closeButton className="border-bottom bg-ivory px-4 py-3">
           <Offcanvas.Title className="font-serif fw-bold fs-4 d-flex align-items-center gap-2">
             <ShoppingBag size={20} className="text-maroon" />

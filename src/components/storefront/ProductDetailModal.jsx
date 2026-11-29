@@ -99,7 +99,7 @@ export default function ProductDetailModal({ product, show, onHide }) {
               </span>
             </div>
 
-            <h2 className="font-serif fw-bold mb-2" style={{ fontSize: '2.1rem' }}>
+            <h2 className="font-serif fw-bold mb-2" style={{ fontSize: 'clamp(1.45rem, 3vw, 2.1rem)' }}>
               {product.name}
             </h2>
 

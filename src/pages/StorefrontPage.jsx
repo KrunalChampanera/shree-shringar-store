@@ -94,17 +94,17 @@ export default function StorefrontPage() {
         )}
 
         {/* Shop by Sacred Category */}
-        <section className="py-5">
+        <section className="py-4 py-md-5">
           <Container>
-            <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-3 mb-md-4 gap-2">
               <div>
                 <div
                   className="text-uppercase fw-bold text-maroon mb-1"
-                  style={{ fontSize: '0.75rem', letterSpacing: '0.12em' }}
+                  style={{ fontSize: '0.73rem', letterSpacing: '0.12em' }}
                 >
                   Curated Craftsmanship
                 </div>
-                <h2 className="font-serif fw-bold mb-0" style={{ fontSize: '2.25rem' }}>
+                <h2 className="section-heading mb-0">
                   Shop by Shringar Category
                 </h2>
               </div>
@@ -129,9 +129,9 @@ export default function StorefrontPage() {
                     <div className="category-tile-img">
                       <img src={cat.image} alt={cat.name} loading="lazy" />
                     </div>
-                    <div className="p-3 text-center">
-                      <div className="fw-bold small">{cat.name}</div>
-                      <div className="text-muted-umber mt-1" style={{ fontSize: '0.73rem' }}>
+                    <div className="p-2 p-md-3 text-center">
+                      <div className="fw-bold small text-truncate">{cat.name}</div>
+                      <div className="text-muted-umber mt-1" style={{ fontSize: '0.72rem' }}>
                         {count} {count === 1 ? 'design' : 'designs'}
                       </div>
                     </div>
@@ -143,10 +143,10 @@ export default function StorefrontPage() {
         </section>
 
         {/* Seasonal & Utsav Curations */}
-        <section className="py-5 bg-sand border-top border-bottom">
+        <section className="py-4 py-md-5 bg-sand border-top border-bottom">
           <Container>
-            <div className="d-flex justify-content-between align-items-center mb-4">
-              <h3 className="font-serif fw-bold mb-0 fs-2">Utsav &amp; Ritu Collections</h3>
+            <div className="d-flex justify-content-between align-items-center mb-3 mb-md-4">
+              <h3 className="section-heading mb-0">Utsav &amp; Ritu Collections</h3>
               {selectedUtsav !== 'All' && (
                 <Button
                   size="sm"
@@ -158,12 +158,12 @@ export default function StorefrontPage() {
                 </Button>
               )}
             </div>
-            <Row className="g-3">
+            <Row className="g-2 g-sm-3">
               {UTSAV_COLLECTIONS.map((u) => {
                 const IconComp = UTSAV_ICONS[u.id] || Sparkles;
                 const active = selectedUtsav === u.id;
                 return (
-                  <Col key={u.id} sm={6} lg={3}>
+                  <Col key={u.id} xs={6} lg={3}>
                     <div
                       className="utsav-card"
                       style={active ? { borderColor: u.accent, borderWidth: 2 } : {}}
@@ -172,16 +172,23 @@ export default function StorefrontPage() {
                         scrollToCatalog();
                       }}
                     >
-                      <div className="d-flex align-items-center justify-content-between mb-3">
-                        <div className="utsav-icon-circle" style={{ color: u.accent }}>
-                          <IconComp size={20} />
+                      <div className="d-flex align-items-center justify-content-between mb-2 mb-sm-3 gap-1">
+                        <div className="utsav-icon-circle flex-shrink-0" style={{ color: u.accent }}>
+                          <IconComp size={18} />
                         </div>
-                        <Badge bg="light" text="dark" className="border rounded-pill px-2 py-1">
+                        <Badge
+                          bg="light"
+                          text="dark"
+                          className="border rounded-pill px-2 py-1 text-truncate"
+                          style={{ fontSize: '0.68rem', maxWidth: 110 }}
+                        >
                           {u.season}
                         </Badge>
                       </div>
-                      <h5 className="font-serif fw-bold mb-1 fs-4">{u.title}</h5>
-                      <p className="text-muted-umber small mb-0">{u.subtitle}</p>
+                      <h5 className="font-serif fw-bold mb-1" style={{ fontSize: 'clamp(1.05rem, 2.2vw, 1.45rem)' }}>
+                        {u.title}
+                      </h5>
+                      <p className="text-muted-umber small mb-0 d-none d-sm-block">{u.subtitle}</p>
                     </div>
                   </Col>
                 );
@@ -191,11 +198,11 @@ export default function StorefrontPage() {
         </section>
 
         {/* Main Interactive Catalog Grid */}
-        <section id="catalog-section" className="py-5">
+        <section id="catalog-section" className="py-4 py-md-5">
           <Container>
-            <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3 mb-md-4">
               <div>
-                <h2 className="font-serif fw-bold mb-1" style={{ fontSize: '2.3rem' }}>
+                <h2 className="section-heading mb-1">
                   {selectedCategory === 'All' ? 'Complete Shringar Collection' : selectedCategory}
                 </h2>
                 <div className="text-muted-umber small">
@@ -246,7 +253,7 @@ export default function StorefrontPage() {
                   size="sm"
                   value={selectedUtsav}
                   onChange={(e) => setSelectedUtsav(e.target.value)}
-                  className="select-pill"
+                  className="select-pill flex-grow-1 flex-sm-grow-0"
                   aria-label="Filter by Utsav"
                 >
                   <option value="All">All Utsavs</option>
@@ -262,7 +269,7 @@ export default function StorefrontPage() {
                   size="sm"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="select-pill"
+                  className="select-pill flex-grow-1 flex-sm-grow-0"
                   aria-label="Sort products"
                 >
                   <option value="featured">Sort: Featured</option>
@@ -351,10 +358,10 @@ export default function StorefrontPage() {
                 >
                   Bespoke Mandir &amp; Pushtimarg Haveli Seva
                 </div>
-                <h3 className="font-serif fw-bold mb-2" style={{ fontSize: '2.15rem' }}>
+                <h3 className="font-serif fw-bold mb-2" style={{ fontSize: 'clamp(1.5rem, 3vw, 2.15rem)' }}>
                   Need Custom Swaroop Sizing or Bulk Utsav Sets?
                 </h3>
-                <p className="mb-0 text-white-50" style={{ maxWidth: 640 }}>
+                <p className="mb-0 text-white-50 small" style={{ maxWidth: 640 }}>
                   From miniature Size 0 Bal Gopal to 24-inch Mota Swaroops, our karigars craft
                   matching Vagas, Pagh-Mungat, Bansis, and Moti Malas to your exact mandir
                   measurements.
@@ -363,7 +370,7 @@ export default function StorefrontPage() {
               <Button
                 variant="light"
                 size="lg"
-                className="rounded-pill px-4 fw-bold text-maroon flex-shrink-0"
+                className="rounded-pill px-4 fw-bold text-maroon flex-shrink-0 w-100 w-lg-auto"
                 onClick={() => setCustomSevaOpen(true)}
               >
                 Request Custom Tailoring

@@ -19,6 +19,7 @@ export default function StoreNavbar({
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
@@ -38,6 +39,7 @@ export default function StoreNavbar({
   ];
 
   const handleCatClick = (val) => {
+    setMenuOpen(false);
     onSelectCategory(val);
     document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -50,6 +52,7 @@ export default function StoreNavbar({
   };
 
   const handleLogout = () => {
+    setMenuOpen(false);
     logout();
     notify('Signed out successfully');
   };
@@ -68,7 +71,12 @@ export default function StoreNavbar({
         </Container>
       </div>
 
-      <Navbar expand="lg" className={`store-navbar py-2 ${scrolled ? 'scrolled' : ''}`}>
+      <Navbar
+        expand="lg"
+        expanded={menuOpen}
+        onToggle={setMenuOpen}
+        className={`store-navbar py-2 ${scrolled ? 'scrolled' : ''}`}
+      >
         <Container className="d-flex align-items-center justify-content-between">
           <Navbar.Brand
             as={Link}
@@ -180,7 +188,10 @@ export default function StoreNavbar({
                 </Nav.Link>
               ))}
               <Nav.Link
-                onClick={onOpenCustomSeva}
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenCustomSeva();
+                }}
                 className="nav-link-modern text-maroon fw-semibold"
               >
                 Custom Seva
@@ -192,7 +203,10 @@ export default function StoreNavbar({
                       size="sm"
                       variant="outline-dark"
                       className="rounded-pill px-3"
-                      onClick={() => navigate('/account?tab=profile')}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        navigate('/account?tab=profile');
+                      }}
                     >
                       My Profile ({user?.name?.split(' ')[0]})
                     </Button>
@@ -200,7 +214,10 @@ export default function StoreNavbar({
                       size="sm"
                       variant="outline-dark"
                       className="rounded-pill px-3"
-                      onClick={() => navigate('/account?tab=orders')}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        navigate('/account?tab=orders');
+                      }}
                     >
                       My Orders
                     </Button>
@@ -217,7 +234,10 @@ export default function StoreNavbar({
                   <Button
                     size="sm"
                     className="btn-shringar px-3 py-1"
-                    onClick={() => setAuthOpen(true)}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setAuthOpen(true);
+                    }}
                   >
                     Sign In / Register
                   </Button>

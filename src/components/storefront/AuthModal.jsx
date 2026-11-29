@@ -83,7 +83,8 @@ export default function AuthModal({ show, onHide, onSuccess, defaultTab = 'login
             <Nav.Link
               active={tab === 'login'}
               onClick={() => { setTab('login'); setError(''); }}
-              className={`rounded-pill px-4 d-flex align-items-center gap-2 ${tab === 'login' ? 'bg-dark text-white' : 'text-dark'}`}
+              className={`rounded-pill px-4 d-flex align-items-center gap-2 ${tab === 'login' ? 'text-white' : 'text-dark bg-sand'}`}
+              style={tab === 'login' ? { backgroundColor: 'var(--ss-maroon)' } : {}}
             >
               <LogIn size={15} /> Login
             </Nav.Link>
@@ -92,7 +93,8 @@ export default function AuthModal({ show, onHide, onSuccess, defaultTab = 'login
             <Nav.Link
               active={tab === 'register'}
               onClick={() => { setTab('register'); setError(''); }}
-              className={`rounded-pill px-4 d-flex align-items-center gap-2 ${tab === 'register' ? 'bg-dark text-white' : 'text-dark'}`}
+              className={`rounded-pill px-4 d-flex align-items-center gap-2 ${tab === 'register' ? 'text-white' : 'text-dark bg-sand'}`}
+              style={tab === 'register' ? { backgroundColor: 'var(--ss-maroon)' } : {}}
             >
               <UserPlus size={15} /> Register
             </Nav.Link>
