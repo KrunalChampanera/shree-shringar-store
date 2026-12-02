@@ -9,6 +9,7 @@ const Order = require('../models/Order');
 const Inquiry = require('../models/Inquiry');
 const Settings = require('../models/Settings');
 const User = require('../models/User');
+const { adminProtect } = require('../middleware/auth');
 const { DEFAULT_CATEGORIES, DEFAULT_PRODUCTS } = require('../data/initialCatalog');
 
 const router = express.Router();
@@ -31,8 +32,8 @@ router.get('/health', (_req, res) => {
   res.json({ ok: true, db: 'mongodb' });
 });
 
-// Upload Image
-router.post('/upload', upload.single('image'), (req, res) => {
+// Upload Image (Admin Only)
+router.post('/upload', adminProtect, upload.single('image'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No image file provided' });
   res.json({ url: `/uploads/${req.file.filename}` });
 });
@@ -47,7 +48,7 @@ router.get('/products', async (_req, res, next) => {
   }
 });
 
-router.post('/products', async (req, res, next) => {
+router.post('/products', adminProtect, async (req, res, next) => {
   try {
     const body = req.body;
     const created = await Product.create({
@@ -60,7 +61,7 @@ router.post('/products', async (req, res, next) => {
   }
 });
 
-router.put('/products/:id', async (req, res, next) => {
+router.put('/products/:id', adminProtect, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ error: 'Invalid product ID' });
@@ -76,7 +77,7 @@ router.put('/products/:id', async (req, res, next) => {
   }
 });
 
-router.delete('/products/:id', async (req, res, next) => {
+router.delete('/products/:id', adminProtect, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ error: 'Invalid product ID' });
@@ -99,7 +100,7 @@ router.get('/categories', async (_req, res, next) => {
   }
 });
 
-router.post('/categories', async (req, res, next) => {
+router.post('/categories', adminProtect, async (req, res, next) => {
   try {
     const { name, tagline, image } = req.body;
     if (!name || !name.trim()) {
@@ -118,7 +119,7 @@ router.post('/categories', async (req, res, next) => {
   }
 });
 
-router.patch('/categories/:id', async (req, res, next) => {
+router.patch('/categories/:id', adminProtect, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ error: 'Invalid category ID' });
@@ -148,7 +149,7 @@ router.patch('/categories/:id', async (req, res, next) => {
   }
 });
 
-router.delete('/categories/:id', async (req, res, next) => {
+router.delete('/categories/:id', adminProtect, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ error: 'Invalid category ID' });
@@ -161,8 +162,8 @@ router.delete('/categories/:id', async (req, res, next) => {
   }
 });
 
-// Orders (Real MongoDB Orders Only)
-router.get('/orders', async (_req, res, next) => {
+// Orders (Admin read/update/delete; Storefront create)
+router.get('/orders', adminProtect, async (_req, res, next) => {
   try {
     const list = await Order.find().sort({ createdAt: -1 });
     res.json(list);
@@ -253,7 +254,7 @@ router.post('/orders', async (req, res, next) => {
   }
 });
 
-router.patch('/orders/:orderId/status', async (req, res, next) => {
+router.patch('/orders/:orderId/status', adminProtect, async (req, res, next) => {
   try {
     const { status } = req.body;
     const query = mongoose.isValidObjectId(req.params.orderId)
@@ -271,7 +272,7 @@ router.patch('/orders/:orderId/status', async (req, res, next) => {
   }
 });
 
-router.delete('/orders/:orderId', async (req, res, next) => {
+router.delete('/orders/:orderId', adminProtect, async (req, res, next) => {
   try {
     const query = mongoose.isValidObjectId(req.params.orderId)
       ? { $or: [{ orderNumber: req.params.orderId }, { _id: req.params.orderId }] }
@@ -284,8 +285,8 @@ router.delete('/orders/:orderId', async (req, res, next) => {
   }
 });
 
-// Inquiries (Real MongoDB Custom Inquiries Only)
-router.get('/inquiries', async (_req, res, next) => {
+// Inquiries (Admin read/update/delete; Storefront create)
+router.get('/inquiries', adminProtect, async (_req, res, next) => {
   try {
     const list = await Inquiry.find().sort({ createdAt: -1 });
     res.json(list);
@@ -308,7 +309,7 @@ router.post('/inquiries', async (req, res, next) => {
   }
 });
 
-router.patch('/inquiries/:inquiryId', async (req, res, next) => {
+router.patch('/inquiries/:inquiryId', adminProtect, async (req, res, next) => {
   try {
     const query = mongoose.isValidObjectId(req.params.inquiryId)
       ? { $or: [{ inquiryNumber: req.params.inquiryId }, { _id: req.params.inquiryId }] }
@@ -325,7 +326,7 @@ router.patch('/inquiries/:inquiryId', async (req, res, next) => {
   }
 });
 
-router.delete('/inquiries/:inquiryId', async (req, res, next) => {
+router.delete('/inquiries/:inquiryId', adminProtect, async (req, res, next) => {
   try {
     const query = mongoose.isValidObjectId(req.params.inquiryId)
       ? { $or: [{ inquiryNumber: req.params.inquiryId }, { _id: req.params.inquiryId }] }
@@ -350,7 +351,7 @@ router.get('/settings', async (_req, res, next) => {
 });
 
 // Admin Users overview (registered customers + order counts/totals)
-router.get('/users', async (_req, res, next) => {
+router.get('/users', adminProtect, async (_req, res, next) => {
   try {
     const [users, orders] = await Promise.all([
       User.find().sort({ createdAt: -1 }),
@@ -385,7 +386,7 @@ router.get('/users', async (_req, res, next) => {
   }
 });
 
-router.put('/settings', async (req, res, next) => {
+router.put('/settings', adminProtect, async (req, res, next) => {
   try {
     const updates = { ...req.body };
     delete updates._id;
@@ -403,7 +404,7 @@ router.put('/settings', async (req, res, next) => {
 });
 
 // Explicit Admin helper: import starter catalog items only when requested
-router.post('/catalog/seed-sample', async (_req, res, next) => {
+router.post('/catalog/seed-sample', adminProtect, async (_req, res, next) => {
   try {
     const catCount = await Category.countDocuments();
     if (catCount === 0) {

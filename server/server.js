@@ -6,6 +6,7 @@ const path = require('path');
 const connectDB = require('./config/db');
 const apiRoutes = require('./routes/api');
 const authRoutes = require('./routes/auth');
+const adminAuthRoutes = require('./routes/adminAuth');
 const Category = require('./models/Category');
 const Product = require('./models/Product');
 const Settings = require('./models/Settings');
@@ -30,6 +31,7 @@ app.use('/api', (req, res, next) => {
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api', apiRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminAuthRoutes);
 
 // Silence Chrome DevTools automatic /.well-known probe cleanly
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (_req, res) => {

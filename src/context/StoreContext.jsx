@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 const CART_STORAGE_KEY = 'shree_shringar_bag_v2';
+const ADMIN_TOKEN_KEY = 'shree_shringar_admin_token';
 const StoreContext = createContext(null);
 
 const DEFAULT_SETTINGS = {
@@ -41,6 +42,18 @@ async function apiRequest(url, options = {}) {
   return data;
 }
 
+async function adminApiRequest(url, options = {}) {
+  const adminToken = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+  const { headers: customHeaders, ...restOptions } = options;
+  return apiRequest(url, {
+    ...restOptions,
+    headers: {
+      ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}),
+      ...(customHeaders || {})
+    }
+  });
+}
+
 export function StoreProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -60,15 +73,38 @@ export function StoreProvider({ children }) {
     setToastMsg({ id: Date.now(), message, variant });
   }, []);
 
+  // Public Storefront catalog & settings only (no admin orders/inquiries)
   const refreshStoreData = useCallback(async (showSpinner = true) => {
     try {
       if (showSpinner) setLoading(true);
       setDbError('');
+      const [prods, cats, sets] = await Promise.all([
+        apiRequest('/api/products'),
+        apiRequest('/api/categories'),
+        apiRequest('/api/settings')
+      ]);
+      setProducts(prods);
+      setCategories(cats);
+      setSettings({ ...DEFAULT_SETTINGS, ...sets });
+    } catch (err) {
+      setDbError(err.message || 'Unable to connect to MongoDB server');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Admin-only full sync (requires valid Admin JWT token)
+  const refreshAdminData = useCallback(async (explicitToken) => {
+    const token = explicitToken || localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+    if (!token) return;
+    try {
+      setDbError('');
+      const authHeader = { Authorization: `Bearer ${token}` };
       const [prods, cats, ords, inqs, sets] = await Promise.all([
         apiRequest('/api/products'),
         apiRequest('/api/categories'),
-        apiRequest('/api/orders'),
-        apiRequest('/api/inquiries'),
+        apiRequest('/api/orders', { headers: authHeader }),
+        apiRequest('/api/inquiries', { headers: authHeader }),
         apiRequest('/api/settings')
       ]);
       setProducts(prods);
@@ -78,9 +114,13 @@ export function StoreProvider({ children }) {
       setSettings({ ...DEFAULT_SETTINGS, ...sets });
     } catch (err) {
       setDbError(err.message || 'Unable to connect to MongoDB server');
-    } finally {
-      setLoading(false);
+      throw err;
     }
+  }, []);
+
+  const clearAdminData = useCallback(() => {
+    setOrders([]);
+    setInquiries([]);
   }, []);
 
   useEffect(() => {
@@ -184,16 +224,21 @@ export function StoreProvider({ children }) {
 
   // Admin Image Upload & Product CRUD -> MongoDB
   const uploadImageFile = async (file) => {
+    const adminToken = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
     const formData = new FormData();
     formData.append('image', file);
-    const res = await fetch('/api/upload', { method: 'POST', body: formData });
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: adminToken ? { Authorization: `Bearer ${adminToken}` } : {},
+      body: formData
+    });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Image upload failed');
     return data.url;
   };
 
   const addProduct = async (productInput) => {
-    const created = await apiRequest('/api/products', {
+    const created = await adminApiRequest('/api/products', {
       method: 'POST',
       body: JSON.stringify(productInput)
     });
@@ -204,7 +249,7 @@ export function StoreProvider({ children }) {
 
   const updateProduct = async (productId, updates) => {
     try {
-      const updated = await apiRequest(`/api/products/${productId}`, {
+      const updated = await adminApiRequest(`/api/products/${productId}`, {
         method: 'PUT',
         body: JSON.stringify(updates)
       });
@@ -219,13 +264,13 @@ export function StoreProvider({ children }) {
 
   const deleteProduct = async (productId) => {
     try {
-      await apiRequest(`/api/products/${productId}`, { method: 'DELETE' });
+      await adminApiRequest(`/api/products/${productId}`, { method: 'DELETE' });
       setProducts((prev) => prev.filter((p) => p.id !== productId));
       setWishlist((prev) => prev.filter((id) => id !== productId));
       notify('Product deleted permanently from MongoDB', 'warning');
     } catch (err) {
       notify(err.message || 'Could not delete product', 'warning');
-      await refreshStoreData(false);
+      await refreshAdminData();
       throw err;
     }
   };
@@ -233,7 +278,7 @@ export function StoreProvider({ children }) {
   // Admin Orders -> MongoDB
   const updateOrderStatus = async (orderId, status) => {
     try {
-      const updated = await apiRequest(`/api/orders/${orderId}/status`, {
+      const updated = await adminApiRequest(`/api/orders/${orderId}/status`, {
         method: 'PATCH',
         body: JSON.stringify({ status })
       });
@@ -248,19 +293,19 @@ export function StoreProvider({ children }) {
 
   const deleteOrder = async (orderId) => {
     try {
-      await apiRequest(`/api/orders/${orderId}`, { method: 'DELETE' });
+      await adminApiRequest(`/api/orders/${orderId}`, { method: 'DELETE' });
       setOrders((prev) => prev.filter((o) => o.id !== orderId));
       notify(`Order ${orderId} deleted from MongoDB`, 'warning');
     } catch (err) {
       notify(err.message || 'Failed to delete order', 'warning');
-      await refreshStoreData(false);
+      await refreshAdminData();
       throw err;
     }
   };
 
   // Categories -> MongoDB
   const addCategory = async (cat) => {
-    const created = await apiRequest('/api/categories', {
+    const created = await adminApiRequest('/api/categories', {
       method: 'POST',
       body: JSON.stringify(cat)
     });
@@ -270,7 +315,7 @@ export function StoreProvider({ children }) {
   };
 
   const updateCategory = async (catId, updates) => {
-    const updated = await apiRequest(`/api/categories/${catId}`, {
+    const updated = await adminApiRequest(`/api/categories/${catId}`, {
       method: 'PATCH',
       body: JSON.stringify(updates)
     });
@@ -289,12 +334,12 @@ export function StoreProvider({ children }) {
 
   const deleteCategory = async (catId) => {
     try {
-      await apiRequest(`/api/categories/${catId}`, { method: 'DELETE' });
+      await adminApiRequest(`/api/categories/${catId}`, { method: 'DELETE' });
       setCategories((prev) => prev.filter((c) => c.id !== catId));
       notify('Category deleted from MongoDB', 'warning');
     } catch (err) {
       notify(err.message || 'Failed to delete category', 'warning');
-      await refreshStoreData(false);
+      await refreshAdminData();
       throw err;
     }
   };
@@ -312,7 +357,7 @@ export function StoreProvider({ children }) {
 
   const updateInquiryStatus = async (inqId, status) => {
     try {
-      const updated = await apiRequest(`/api/inquiries/${inqId}`, {
+      const updated = await adminApiRequest(`/api/inquiries/${inqId}`, {
         method: 'PATCH',
         body: JSON.stringify({ status })
       });
@@ -327,19 +372,19 @@ export function StoreProvider({ children }) {
 
   const deleteInquiry = async (inqId) => {
     try {
-      await apiRequest(`/api/inquiries/${inqId}`, { method: 'DELETE' });
+      await adminApiRequest(`/api/inquiries/${inqId}`, { method: 'DELETE' });
       setInquiries((prev) => prev.filter((inq) => inq.id !== inqId));
       notify(`Inquiry ${inqId} deleted from MongoDB`, 'warning');
     } catch (err) {
       notify(err.message || 'Failed to delete inquiry', 'warning');
-      await refreshStoreData(false);
+      await refreshAdminData();
       throw err;
     }
   };
 
   // Settings -> MongoDB
   const updateSettings = async (newSettings) => {
-    const updated = await apiRequest('/api/settings', {
+    const updated = await adminApiRequest('/api/settings', {
       method: 'PUT',
       body: JSON.stringify(newSettings)
     });
@@ -349,7 +394,7 @@ export function StoreProvider({ children }) {
   };
 
   const seedSampleCatalog = async () => {
-    const data = await apiRequest('/api/catalog/seed-sample', { method: 'POST' });
+    const data = await adminApiRequest('/api/catalog/seed-sample', { method: 'POST' });
     setProducts(data.products);
     setCategories(data.categories);
     notify('Sample Thakorji Shringar catalog imported to MongoDB');
@@ -369,6 +414,8 @@ export function StoreProvider({ children }) {
         loading,
         dbError,
         refreshStoreData,
+        refreshAdminData,
+        clearAdminData,
         cart,
         cartCount,
         cartSubtotal,

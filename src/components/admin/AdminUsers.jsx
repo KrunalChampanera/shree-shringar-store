@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, Card, Col, Form, InputGroup, Modal, Row, Spinner, Table } from 'react-bootstrap';
 import { Eye, IndianRupee, Mail, MapPin, Search, ShoppingBag, Users, X } from 'lucide-react';
+import { useAdminAuth } from '../../context/AdminAuthContext';
 import { formatINR } from '../../utils/formatters';
 
 const STATUS_CLASSES = {
@@ -13,6 +14,7 @@ const STATUS_CLASSES = {
 };
 
 export default function AdminUsers() {
+  const { adminToken } = useAdminAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -20,29 +22,37 @@ export default function AdminUsers() {
   const [userOrders, setUserOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
 
-  const loadUsers = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/users', { cache: 'no-store' });
-      const data = await res.json();
-      setUsers(Array.isArray(data) ? data : []);
-    } catch {
-      setUsers([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadUsers();
-  }, []);
+    if (!adminToken) return;
+    let active = true;
+    fetch('/api/users', {
+      cache: 'no-store',
+      headers: { Authorization: `Bearer ${adminToken}` }
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (active) setUsers(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (active) setUsers([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [adminToken]);
 
   const viewUserOrders = async (u) => {
     setSelectedUser(u);
     setOrdersLoading(true);
     try {
-      const res = await fetch('/api/orders', { cache: 'no-store' });
-      const all = await res.json();
+      const res = await fetch('/api/orders', {
+        cache: 'no-store',
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+      const all = res.ok ? await res.json() : [];
       const uid = String(u.id || u._id);
       const filtered = (Array.isArray(all) ? all : []).filter(
         (o) => o.userId && String(o.userId) === uid
@@ -223,7 +233,11 @@ export default function AdminUsers() {
                       )}
                     </td>
                     <td>
-                      <Badge bg={u.ordersCount > 0 ? 'dark' : 'light'} text={u.ordersCount > 0 ? undefined : 'dark'} className="rounded-pill border">
+                      <Badge
+                        bg={u.ordersCount > 0 ? 'dark' : 'light'}
+                        text={u.ordersCount > 0 ? undefined : 'dark'}
+                        className="rounded-pill border"
+                      >
                         {u.ordersCount || 0} {u.ordersCount === 1 ? 'order' : 'orders'}
                       </Badge>
                     </td>

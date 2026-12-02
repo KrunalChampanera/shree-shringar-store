@@ -1,10 +1,38 @@
-import { Toast, ToastContainer } from 'react-bootstrap';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Spinner, Toast, ToastContainer } from 'react-bootstrap';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AdminAuthProvider, useAdminAuth } from './context/AdminAuthContext';
 import { AuthProvider } from './context/AuthContext';
 import { StoreProvider, useStore } from './context/StoreContext';
 import StorefrontPage from './pages/StorefrontPage';
 import AdminPage from './pages/AdminPage';
+import AdminLoginPage from './pages/AdminLoginPage';
 import MyAccountPage from './pages/MyAccountPage';
+
+function AdminAuthLoading() {
+  return (
+    <div className="min-vh-100 d-flex flex-column align-items-center justify-content-center bg-dark text-white gap-3">
+      <Spinner animation="border" variant="warning" />
+      <div className="small text-secondary">Verifying admin session...</div>
+    </div>
+  );
+}
+
+function AdminLoginRoute() {
+  const { isAdminAuthenticated, adminChecking } = useAdminAuth();
+  if (adminChecking) return <AdminAuthLoading />;
+  if (isAdminAuthenticated) return <Navigate to="/admin" replace />;
+  return <AdminLoginPage />;
+}
+
+function ProtectedAdminRoute() {
+  const { isAdminAuthenticated, adminChecking } = useAdminAuth();
+  const location = useLocation();
+  if (adminChecking) return <AdminAuthLoading />;
+  if (!isAdminAuthenticated) {
+    return <Navigate to="/admin/login" state={{ from: location.pathname }} replace />;
+  }
+  return <AdminPage />;
+}
 
 function AppShell() {
   const { toastMsg, setToastMsg } = useStore();
@@ -13,12 +41,13 @@ function AppShell() {
     <>
       <Routes>
         <Route path="/" element={<StorefrontPage />} />
-        <Route path="/admin" element={<AdminPage />} />
         <Route path="/account" element={<MyAccountPage />} />
+        <Route path="/admin/login" element={<AdminLoginRoute />} />
+        <Route path="/admin/*" element={<ProtectedAdminRoute />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      <ToastContainer position="bottom-end" className="p-3" style={{ zIndex: 1090 }}>
+      <ToastContainer position="bottom-end" className="p-2 p-sm-3" style={{ zIndex: 1090 }}>
         {toastMsg && (
           <Toast
             key={toastMsg.id}
@@ -46,10 +75,12 @@ function AppShell() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <StoreProvider>
-        <AppShell />
-      </StoreProvider>
-    </AuthProvider>
+    <AdminAuthProvider>
+      <AuthProvider>
+        <StoreProvider>
+          <AppShell />
+        </StoreProvider>
+      </AuthProvider>
+    </AdminAuthProvider>
   );
 }
