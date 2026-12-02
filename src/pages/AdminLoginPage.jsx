@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Button, Card, Container, Form, InputGroup, Spinner } from 'react-bootstrap';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck, User } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, Lock, ShieldCheck, User } from 'lucide-react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { useStore } from '../context/StoreContext';
 
@@ -141,16 +141,6 @@ export default function AdminLoginPage() {
                 <span>{loading ? 'Verifying...' : 'Sign In to Admin Panel'}</span>
               </Button>
             </Form>
-
-            <div className="text-center mt-4 pt-3 border-top">
-              <Link
-                to="/"
-                className="text-decoration-none small text-muted-umber d-inline-flex align-items-center gap-1"
-              >
-                <ArrowLeft size={14} />
-                <span>Back to Customer Storefront</span>
-              </Link>
-            </div>
           </Card.Body>
         </Card>
       </Container>
